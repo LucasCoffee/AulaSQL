@@ -1,0 +1,112 @@
+create table Aluno (
+
+	RA int identity(1000, 100) NOT NULL,
+	Nome varchar(50) NOT NULL,
+	CPF char(14) NOT NULL,
+	
+	constraint pk_aluno primary key (RA),
+	constraint uq_CPF_aluno unique (CPF)
+);
+
+create table Fone (
+
+	Id int NOT NULL,
+	Tipo varchar(15) NOT NULL,
+	Numero char(10) NOT NULL,
+
+	constraint pk_fone_numero primary key(Id, numero),
+	constraint fk_fone_Aluno foreign key(Id) references Aluno(RA)
+);
+
+create table Disciplina(
+	
+	Sigla char(4) NOT NULL,
+	Nome varchar(100) NOT NULL,
+	CargaH int default 1 NOT NULL,
+	Ementa varchar(44)
+		
+	constraint pk_disciplina primary key(Sigla),
+);
+
+create table Matricula(
+
+	ID int NOT NULL,
+	RA int NOT NULL,
+	Ano char(4) NOT NULL,
+	Semestre varchar(2) default '01' NOT NULL,
+	Ativo char(1) default 'A',
+
+	constraint pk_matricula primary key(ID),
+	constraint uq_RA_ANO_SEMES unique (RA, Ano, Semestre),
+	constraint fk_matricula_pessoa foreign key(RA) references Aluno(RA)
+);
+
+create table Disciplina_Matricula(
+
+	Id int identity(1000, 100),
+	Disciplina_Sigla char(4) NOT NULL,
+	Matricula_ID int,
+	Situacao char(1) default 'A',
+	Nota1 numeric,
+	Nota2 numeric,
+	Media numeric,
+	Sub	  numeric,
+
+	constraint pk_disciplina_matricula primary key(Disciplina_Sigla, Matricula_ID),
+	constraint fk_mat_diciplina foreign key(Disciplina_Sigla) references Disciplina(Sigla),
+	constraint fk_dis_matricula foreign key(Matricula_ID) references Matricula(ID)
+);
+
+
+INSERT INTO Aluno (Nome, CPF) VALUES 
+('Ana', '123.456.789-01'),
+('Carlos', '987.654.321-09'),
+('Mariana', '456.789.123-45');
+
+INSERT INTO Fone (Id, Tipo, Numero) VALUES 
+(1000, 'Celular', '1699123456'),
+(1100, 'Celular', '1698877665'),
+(1200, 'Comercial', '1633019988');
+
+INSERT INTO Matricula (ID, RA, Ano, Semestre, Ativo) VALUES 
+(1, 1000, '2026', '01', 'A'),
+(2, 1100, '2026', '02', 'A'),
+(3, 1200, '2026', '01', 'I');
+
+INSERT INTO Disciplina_Matricula (Disciplina_Sigla, Matricula_ID, Situacao, Nota1, Nota2, Media, Sub) VALUES 
+('POO1', 1, 'A', 7.0, 8.0, 7.50, NULL),
+('AS01', 1, 'A', 8.0, 8.0, 8.00, NULL),
+('BD01', 2, 'R', 4.0, 5.0, 4.50, 5.5),  
+('ES01', 2, 'A', 7.5, 8.5, 8.00, NULL),
+('DW01', 2, 'A', 9.0, 9.0, 9.00, NULL),
+('ES01', 3, 'A', 9.0, 9.5, 9.25, NULL),
+('IA01', 3, 'A', 6.0, 5.0, 5.50, 8.0);
+
+
+INSERT INTO Disciplina (Sigla, Nome, CargaH, Ementa) VALUES 
+('BD01', 'Banco de Dados I', 80, 'Modelagem ER, SQL e Normalização'),
+('POO1', 'Programação Orientada a Objetos', 80, 'Classes, Objetos, Herança e Polimorfismo'),
+('ES01', 'Engenharia de Software', 40, 'Ciclo de vida, requisitos e métodos ágeis'),
+('AS01', 'Arquitetura de Software', 40, 'Desenvolvendo a arquitetura de um site'),
+('IA01', 'Inteligencia Artificial', 40, 'Conceito, desenvolvimento, gerenciamento'),
+('TA01', 'Tópicos Avançados', 40, 'Assuntos e novidades da area'),
+('DW01', 'Desenvolvimento web', 40, 'Crição de um web site completo');
+
+Select *
+	from Disciplina_Matricula;
+
+Select 
+	a.RA, a.Nome, a.CPF, 
+	m.Ativo, m.Ano, m.Semestre,
+	d.Sigla, d.Nome, d.CargaH,
+	dm.Nota1, dm.Nota2, dm.Sub, dm.Media, dm.Situacao
+	from Aluno a
+		join Matricula m
+			on m.RA	= a.RA
+		join Disciplina_Matricula dm
+			on dm.Matricula_ID = m.ID
+		join Disciplina as d
+			on d.Sigla = dm.Disciplina_Sigla
+	order by a.Nome;
+
+	
